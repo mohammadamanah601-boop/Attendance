@@ -2,7 +2,7 @@
 // password via environment variables when packaging for different
 // deployments instead of editing this file per-build.
 module.exports = {
-  API_BASE_URL: process.env.TRACKER_API_URL || 'http://localhost:4000',
+  API_BASE_URL: process.env.TRACKER_API_URL || 'https://attendance-production-3120.up.railway.app',
 
   // How often the foreground app name is reported.
   ACTIVITY_INTERVAL_MS: 5 * 60 * 1000,
