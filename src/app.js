@@ -9,6 +9,11 @@ const errorHandler = require('./middleware/errorHandler');
 
 const app = express();
 
+// Railway (and most PaaS hosts) put the app behind a reverse proxy that
+// sets X-Forwarded-For. Without this, express-rate-limit can't trust that
+// header and throws ERR_ERL_UNEXPECTED_X_FORWARDED_FOR on every request.
+app.set('trust proxy', 1);
+
 app.use(helmet());
 app.use(cors());
 app.use(morgan(process.env.NODE_ENV === 'production' ? 'combined' : 'dev'));
