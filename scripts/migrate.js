@@ -11,9 +11,10 @@ if (!process.env.DATABASE_URL) {
 }
 
 // See db/pool.js for why this is conditional: Railway's public Postgres
-// proxy requires SSL with an unverifiable cert; the internal hostname
-// stays plaintext.
-const useSsl = process.env.DATABASE_URL.includes('railway.internal') === false;
+// proxy requires SSL with an unverifiable cert, while the internal
+// hostname and a local/Docker Postgres both stay plaintext.
+const dbHost = new URL(process.env.DATABASE_URL).hostname;
+const useSsl = !dbHost.endsWith('railway.internal') && dbHost !== 'localhost' && dbHost !== '127.0.0.1';
 
 const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
