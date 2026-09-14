@@ -10,7 +10,15 @@ if (!process.env.DATABASE_URL) {
   process.exit(1);
 }
 
-const pool = new Pool({ connectionString: process.env.DATABASE_URL });
+// See db/pool.js for why this is conditional: Railway's public Postgres
+// proxy requires SSL with an unverifiable cert; the internal hostname
+// stays plaintext.
+const useSsl = process.env.DATABASE_URL.includes('railway.internal') === false;
+
+const pool = new Pool({
+  connectionString: process.env.DATABASE_URL,
+  ssl: useSsl ? { rejectUnauthorized: false } : false,
+});
 
 (async () => {
   const schemaPath = path.join(__dirname, '..', 'db', 'schema.sql');
