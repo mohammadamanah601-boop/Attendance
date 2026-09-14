@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Activity Tracker — Admin Dashboard</title>
+
+<!-- Tailwind (Play CDN — no build step needed) -->
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    darkMode: 'class',
+    theme: {
+      extend: {
+        fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+      },
+    },
+  };
+</script>
+
+<!-- Chart.js for the activity breakdown doughnut chart -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body class="bg-slate-100 text-slate-900 dark:bg-slate-950 dark:text-slate-100 font-sans transition-colors duration-200">
+
+  <!-- ============ HEADER ============ -->
+  <header class="sticky top-0 z-30 border-b border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-950/80 backdrop-blur">
+    <div class="max-w-7xl mx-auto px-4 md:px-8 h-16 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="h-9 w-9 rounded-lg bg-indigo-600 flex items-center justify-center text-white font-bold">AT</div>
+        <div>
+          <h1 class="text-sm font-semibold leading-tight">Activity Tracker</h1>
+          <p class="text-xs text-slate-500 dark:text-slate-400 leading-tight">Admin Dashboard</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <span id="connection-pill" class="hidden sm:flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full bg-slate-200 dark:bg-slate-800 text-slate-500">
+          <span id="connection-dot" class="h-1.5 w-1.5 rounded-full bg-slate-400"></span>
+          <span id="connection-label">Connecting…</span>
+        </span>
+
+        <button id="theme-toggle" class="h-9 w-9 grid place-items-center rounded-lg border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 transition" title="Toggle theme">
+          <svg id="icon-sun" class="h-4 w-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.36 6.36l-.7-.7M6.34 6.34l-.7-.7m12.02 0l-.7.7M6.34 17.66l-.7.7M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+          <svg id="icon-moon" class="h-4 w-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+        </button>
+
+        <button id="settings-btn" class="h-9 w-9 grid place-items-center rounded-lg border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 transition" title="API settings">
+          <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ============ ERROR BANNER ============ -->
+  <div id="error-banner" class="hidden max-w-7xl mx-auto mt-4 px-4 md:px-8">
+    <div class="flex items-center justify-between gap-3 rounded-lg border border-rose-300 dark:border-rose-900 bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 text-sm px-4 py-3">
+      <span id="error-banner-text">Unable to reach the API.</span>
+      <button id="error-banner-settings" class="font-medium underline underline-offset-2 shrink-0">Open Settings</button>
+    </div>
+  </div>
+
+  <main class="max-w-7xl mx-auto px-4 md:px-8 py-6 space-y-10">
+
+    <!-- ============ 1. LIVE STATUS GRID ============ -->
+    <section>
+      <div class="flex items-end justify-between mb-4">
+        <div>
+          <h2 class="text-base font-semibold">Team Status</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Auto-refreshes every 20 seconds</p>
+        </div>
+        <div class="flex items-center gap-4 text-xs text-slate-500 dark:text-slate-400">
+          <span class="flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-emerald-500"></span>Online</span>
+          <span class="flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-amber-500"></span>Idle</span>
+          <span class="flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-rose-500"></span>Offline</span>
+        </div>
+      </div>
+      <div id="status-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+        <!-- populated by statusGrid.js -->
+      </div>
+      <p id="status-grid-empty" class="hidden text-sm text-slate-500 dark:text-slate-400 py-8 text-center">No employees yet — add one below.</p>
+    </section>
+
+    <!-- ============ 2. EMPLOYEE & TOKEN MANAGEMENT ============ -->
+    <section class="grid grid-cols-1 lg:grid-cols-5 gap-6">
+      <div class="lg:col-span-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
+        <h2 class="text-base font-semibold mb-1">Add Employee</h2>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Creates the employee record and a one-time registration token.</p>
+
+        <form id="add-employee-form" class="space-y-3">
+          <div>
+            <label class="text-xs font-medium text-slate-600 dark:text-slate-300">Full name</label>
+            <input required id="employee-name" type="text" placeholder="Ahmed Hassan"
+              class="mt-1 w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <label class="text-xs font-medium text-slate-600 dark:text-slate-300">Email</label>
+            <input required id="employee-email" type="email" placeholder="ahmed@company.com"
+              class="mt-1 w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <button type="submit" id="add-employee-submit"
+            class="w-full rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-medium py-2.5 transition disabled:opacity-50 disabled:cursor-not-allowed">
+            Generate Registration Token
+          </button>
+          <p id="add-employee-error" class="text-xs text-rose-500 hidden"></p>
+        </form>
+      </div>
+
+      <div class="lg:col-span-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
+        <h2 class="text-base font-semibold mb-1">Recently Generated Tokens</h2>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">
+          Tokens are shown once, like an API key — copy and send it to the employee now.
+        </p>
+        <div id="token-list" class="space-y-2 max-h-72 overflow-y-auto pr-1"></div>
+        <p id="token-list-empty" class="text-sm text-slate-500 dark:text-slate-400 py-6 text-center">No tokens generated this session yet.</p>
+      </div>
+    </section>
+
+    <!-- ============ 3. SURPRISE PING TRACKER ============ -->
+    <section class="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
+      <div class="flex items-end justify-between mb-4">
+        <div>
+          <h2 class="text-base font-semibold">Surprise Ping Compliance</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Response rate to random attentiveness checks, worst first</p>
+        </div>
+        <button id="ping-refresh" class="text-xs font-medium text-indigo-600 dark:text-indigo-400 hover:underline">Refresh</button>
+      </div>
+      <div id="ping-tracker-list" class="space-y-4">
+        <!-- populated by pingTracker.js -->
+      </div>
+      <p id="ping-tracker-empty" class="hidden text-sm text-slate-500 dark:text-slate-400 py-8 text-center">No ping data yet.</p>
+    </section>
+
+    <!-- ============ 4. SCREENSHOTS GALLERY ============ -->
+    <section>
+      <div class="flex items-end justify-between mb-4">
+        <div>
+          <h2 class="text-base font-semibold">Screenshots</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Latest verification captures, newest first</p>
+        </div>
+      </div>
+      <div id="screenshot-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+        <!-- populated by screenshotsGallery.js -->
+      </div>
+      <p id="screenshot-grid-empty" class="hidden text-sm text-slate-500 dark:text-slate-400 py-8 text-center">No screenshots yet.</p>
+      <div class="mt-5 flex justify-center">
+        <button id="screenshot-load-more" class="hidden text-sm font-medium px-4 py-2 rounded-lg border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+          Load more
+        </button>
+      </div>
+    </section>
+
+    <!-- ============ 5. ACTIVITY CHARTS ============ -->
+    <section class="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
+      <div class="flex flex-wrap items-end justify-between gap-3 mb-4">
+        <div>
+          <h2 class="text-base font-semibold">Where Time Goes</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Share of activity pings per application</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <select id="activity-employee-filter"
+            class="text-xs rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="">All employees</option>
+          </select>
+          <select id="activity-range-filter"
+            class="text-xs rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="24">Last 24 hours</option>
+            <option value="168">Last 7 days</option>
+            <option value="720">Last 30 days</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-center">
+        <div class="relative h-72">
+          <canvas id="activity-chart"></canvas>
+          <p id="activity-chart-empty" class="hidden absolute inset-0 grid place-items-center text-sm text-slate-500 dark:text-slate-400">No activity data for this period.</p>
+        </div>
+        <div id="activity-legend" class="space-y-3">
+          <!-- populated by activityChart.js -->
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="max-w-7xl mx-auto px-4 md:px-8 py-8 text-center text-xs text-slate-400 dark:text-slate-600">
+    Connected to <span id="footer-api-url">—</span>
+  </footer>
+
+  <!-- ============ SETTINGS MODAL ============ -->
+  <div id="settings-modal" class="hidden fixed inset-0 z-50 grid place-items-center bg-black/50 px-4">
+    <div class="w-full max-w-sm rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5">
+      <h3 class="text-sm font-semibold mb-4">API Settings</h3>
+      <div class="space-y-3">
+        <div>
+          <label class="text-xs font-medium text-slate-600 dark:text-slate-300">Backend URL</label>
+          <input id="settings-api-url" type="text" placeholder="http://localhost:4000"
+            class="mt-1 w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <div>
+          <label class="text-xs font-medium text-slate-600 dark:text-slate-300">Admin API key</label>
+          <input id="settings-api-key" type="password" placeholder="x-admin-api-key"
+            class="mt-1 w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+      </div>
+      <div class="flex gap-2 mt-5">
+        <button id="settings-cancel" class="flex-1 rounded-lg border border-slate-300 dark:border-slate-700 text-sm py-2 hover:bg-slate-100 dark:hover:bg-slate-800 transition">Cancel</button>
+        <button id="settings-save" class="flex-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-sm py-2 transition">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ SCREENSHOT LIGHTBOX ============ -->
+  <div id="lightbox" class="hidden fixed inset-0 z-50 grid place-items-center bg-black/80 px-4 py-8" >
+    <button id="lightbox-close" class="absolute top-5 right-5 text-white/80 hover:text-white text-sm">Close ✕</button>
+    <div class="max-w-4xl w-full">
+      <img id="lightbox-image" src="" alt="Screenshot" class="w-full rounded-lg shadow-2xl" />
+      <div class="mt-3 text-center text-white/90 text-sm" id="lightbox-caption"></div>
+    </div>
+  </div>
+
+  <!-- ============ TOAST ============ -->
+  <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 rounded-lg bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-sm px-4 py-2 shadow-lg"></div>
+
+  <script src="js/config.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/theme.js"></script>
+  <script src="js/toast.js"></script>
+  <script src="js/settings.js"></script>
+  <script src="js/sections/statusGrid.js"></script>
+  <script src="js/sections/employeeManagement.js"></script>
+  <script src="js/sections/pingTracker.js"></script>
+  <script src="js/sections/screenshotsGallery.js"></script>
+  <script src="js/sections/activityChart.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

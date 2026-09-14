@@ -1,0 +1,8 @@
+node_modules/
+.env
+npm-debug.log*
+client/dist/
+
+# Keep the uploads folder structure but not the uploaded files themselves
+uploads/screenshots/*
+!uploads/screenshots/.gitkeep

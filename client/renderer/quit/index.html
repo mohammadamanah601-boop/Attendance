@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'" />
+<title>Confirm Quit</title>
+<style>
+  body {
+    font-family: -apple-system, "Segoe UI", sans-serif;
+    background: #1e1f26;
+    color: #eee;
+    margin: 0;
+    padding: 24px;
+  }
+  h1 { font-size: 15px; margin: 0 0 12px; }
+  input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 8px;
+    border-radius: 6px;
+    border: 1px solid #444;
+    background: #2a2b33;
+    color: #fff;
+  }
+  .row { display: flex; gap: 8px; margin-top: 16px; }
+  button { flex: 1; padding: 8px; border-radius: 6px; border: none; cursor: pointer; }
+  #confirmBtn { background: #ef4444; color: #fff; }
+  #cancelBtn { background: #3a3b45; color: #fff; }
+  .error { color: #ff6b6b; font-size: 12px; margin-top: 8px; min-height: 14px; }
+</style>
+</head>
+<body>
+  <h1>Enter the admin password to quit the tracker</h1>
+  <input id="password" type="password" placeholder="Password" autofocus />
+  <div class="error" id="error"></div>
+  <div class="row">
+    <button id="cancelBtn">Cancel</button>
+    <button id="confirmBtn">Quit</button>
+  </div>
+  <script src="renderer.js"></script>
+</body>
+</html>

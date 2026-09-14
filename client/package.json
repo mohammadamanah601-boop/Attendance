@@ -1,0 +1,75 @@
+{
+  "name": "employee-activity-tracker-client",
+  "version": "1.0.0",
+  "description": "Desktop agent for the Remote Employee Activity Tracker (Windows & Mac)",
+  "author": "Your Company Name",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder",
+    "dist:win": "electron-builder --win",
+    "dist:mac": "electron-builder --mac"
+  },
+  "dependencies": {
+    "active-win": "^8.2.1",
+    "axios": "^1.7.7",
+    "electron-store": "^8.2.0",
+    "form-data": "^4.0.0",
+    "node-machine-id": "^1.1.12",
+    "systeminformation": "^5.23.5"
+  },
+  "devDependencies": {
+    "electron": "^31.3.0",
+    "electron-builder": "^24.13.3"
+  },
+  "build": {
+    "appId": "com.example.employeetracker",
+    "productName": "Employee Activity Tracker",
+    "asar": true,
+    "compression": "maximum",
+    "publish": null,
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "**/*",
+      "!**/*.md",
+      "!**/*.map",
+      "!**/test/**",
+      "!**/tests/**",
+      "!**/.github/**"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": true,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": false,
+      "createStartMenuShortcut": true
+    },
+    "mac": {
+      "target": [
+        "dmg"
+      ],
+      "category": "public.app-category.business",
+      "hardenedRuntime": true,
+      "gatekeeperAssess": false,
+      "entitlements": "build/entitlements.mac.plist",
+      "entitlementsInherit": "build/entitlements.mac.plist",
+      "extendInfo": {
+        "NSAppleEventsUsageDescription": "Used to detect the active foreground application.",
+        "NSScreenCaptureUsageDescription": "Used to capture a verification screenshot during attentiveness checks."
+      }
+    }
+  }
+}
