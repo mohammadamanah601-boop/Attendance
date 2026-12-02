@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Activity Tracker — User Manual</title>
+<style>
+  :root {
+    --bg: #f8fafc; --panel: #ffffff; --text: #0f172a; --muted: #64748b;
+    --border: #e2e8f0; --accent: #4f46e5; --accent-soft: #eef2ff;
+    --green: #10b981; --amber: #f59e0b; --red: #f43f5e;
+    --note-bg: #fffbeb; --note-border: #fcd34d;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #020617; --panel: #0f172a; --text: #e2e8f0; --muted: #94a3b8;
+      --border: #1e293b; --accent: #818cf8; --accent-soft: #1e1b4b;
+      --note-bg: #2a2110; --note-border: #a16207;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 15px/1.65 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  .layout { display: grid; grid-template-columns: 250px 1fr; max-width: 1120px; margin: 0 auto; }
+  nav {
+    position: sticky; top: 0; align-self: start; height: 100vh; overflow-y: auto;
+    padding: 32px 20px; border-right: 1px solid var(--border);
+  }
+  nav .brand { display: flex; align-items: center; gap: 10px; margin-bottom: 24px; }
+  nav .logo {
+    width: 34px; height: 34px; border-radius: 8px; background: var(--accent); color: #fff;
+    display: grid; place-items: center; font-weight: 700; font-size: 14px;
+  }
+  nav .brand b { display: block; font-size: 14px; }
+  nav .brand span { font-size: 12px; color: var(--muted); }
+  nav h4 { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 20px 0 6px; }
+  nav a { display: block; color: var(--text); text-decoration: none; font-size: 13.5px; padding: 4px 8px; border-radius: 6px; }
+  nav a:hover { background: var(--accent-soft); color: var(--accent); }
+  main { padding: 40px 48px 80px; min-width: 0; }
+  h1 { font-size: 30px; line-height: 1.2; margin: 0 0 8px; }
+  .lead { color: var(--muted); font-size: 16px; margin: 0 0 32px; max-width: 680px; }
+  h2 { font-size: 22px; margin: 56px 0 6px; padding-top: 8px; border-top: 1px solid var(--border); }
+  h2 + .sub { color: var(--muted); margin: 0 0 20px; }
+  h3 { font-size: 17px; margin: 32px 0 8px; }
+  p, li { max-width: 720px; }
+  code, kbd {
+    font: 13px ui-monospace, SFMono-Regular, Consolas, monospace;
+    background: var(--accent-soft); padding: 1px 6px; border-radius: 4px;
+  }
+  .ui { font-weight: 600; }
+  ol.steps { counter-reset: s; list-style: none; padding: 0; }
+  ol.steps > li { counter-increment: s; position: relative; padding: 0 0 18px 44px; }
+  ol.steps > li::before {
+    content: counter(s); position: absolute; left: 0; top: 0;
+    width: 28px; height: 28px; border-radius: 50%; background: var(--accent); color: #fff;
+    display: grid; place-items: center; font-size: 13px; font-weight: 600;
+  }
+  .note, .warn {
+    border-left: 4px solid var(--note-border); background: var(--note-bg);
+    padding: 12px 16px; border-radius: 0 8px 8px 0; margin: 16px 0; max-width: 720px;
+  }
+  .note.info { border-color: var(--accent); background: var(--accent-soft); }
+  table { border-collapse: collapse; width: 100%; max-width: 760px; margin: 12px 0 20px; font-size: 14px; }
+  th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin: 20px 0; }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
+  .card b { display: block; margin-bottom: 4px; }
+  .card span { color: var(--muted); font-size: 13.5px; }
+  details { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 10px 16px; margin: 8px 0; max-width: 760px; }
+  summary { cursor: pointer; font-weight: 600; }
+  details p { margin: 8px 0 4px; }
+  footer { margin-top: 64px; color: var(--muted); font-size: 13px; }
+  @media (max-width: 860px) {
+    .layout { grid-template-columns: 1fr; }
+    nav { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--border); }
+    main { padding: 28px 20px 60px; }
+  }
+  @media print {
+    nav { display: none; } .layout { grid-template-columns: 1fr; }
+    details { break-inside: avoid; } details:not([open]) > *:not(summary) { display: block; }
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+
+<nav>
+  <div class="brand">
+    <div class="logo">AT</div>
+    <div><b>Activity Tracker</b><span>User Manual</span></div>
+  </div>
+  <a href="#overview">Overview</a>
+  <h4>For administrators</h4>
+  <a href="#admin-connect">1. Connect the dashboard</a>
+  <a href="#admin-add">2. Add an employee</a>
+  <a href="#admin-status">3. Team status</a>
+  <a href="#admin-check">4. Send a check now</a>
+  <a href="#admin-pings">5. Ping compliance</a>
+  <a href="#admin-screens">6. Screenshots</a>
+  <a href="#admin-activity">7. Where time goes</a>
+  <h4>For employees</h4>
+  <a href="#emp-install">1. Install the app</a>
+  <a href="#emp-register">2. Register your device</a>
+  <a href="#emp-daily">3. Day-to-day use</a>
+  <a href="#emp-check">4. Answering a check</a>
+  <a href="#emp-quit">5. Quitting the app</a>
+  <h4>Reference</h4>
+  <a href="#timings">Timings at a glance</a>
+  <a href="#faq">FAQ &amp; troubleshooting</a>
+</nav>
+
+<main>
+
+<h1 id="overview">Activity Tracker — User Manual</h1>
+<p class="lead">How to use the system day to day: administrators manage the team from the web dashboard, and employees run a small desktop app that answers short "Are you there?" checks.</p>
+
+<div class="cards">
+  <div class="card"><b>Admin Dashboard</b><span>A web page where admins add employees, see who is online, send checks, and review screenshots and app usage.</span></div>
+  <div class="card"><b>Desktop App</b><span>Runs in the system tray on the employee's Windows or Mac computer. It starts on its own when the computer starts.</span></div>
+  <div class="card"><b>Server</b><span>Stores everything in one place. Admins and employees never use it directly.</span></div>
+</div>
+
+<h3>What the desktop app records</h3>
+<ul>
+  <li><b>The app in use</b>: every 5 minutes, the name of the app in the foreground (for example "Chrome" or "VS Code").</li>
+  <li><b>Check results</b>: whether each "Are you there?" check was answered in time.</li>
+  <li><b>A screenshot</b>: taken at the end of each check, whether it was answered or missed.</li>
+</ul>
+<div class="note info">The app does not record keystrokes, files or audio. It only sends the app name, check results and check screenshots listed above.</div>
+
+<!-- ===================== ADMIN ===================== -->
+
+<h2 id="admin-connect">Admin · 1. Connect the dashboard</h2>
+<p class="sub">You only do this once per browser.</p>
+<ol class="steps">
+  <li>Open the Admin Dashboard page in your browser.</li>
+  <li>Click the <span class="ui">gear icon</span> (top right) to open <span class="ui">API Settings</span>.</li>
+  <li>In <span class="ui">Backend URL</span>, enter the server address your IT team gave you (for example <code>https://your-server.example.com</code>).</li>
+  <li>In <span class="ui">Admin API key</span>, enter the admin key your IT team gave you.</li>
+  <li>Click <span class="ui">Save</span>. The status pill next to the gear icon should turn green and show that you are connected.</li>
+</ol>
+<div class="warn"><b>Keep the admin key private.</b> Anyone with the key has full admin access. The browser saves it, so don't save it on a shared computer.</div>
+<p>If a red banner appears saying the dashboard can't reach the server, click <span class="ui">Open Settings</span> and check both values.</p>
+
+<h2 id="admin-add">Admin · 2. Add an employee</h2>
+<p class="sub">Each employee needs a one-time registration token to connect their computer.</p>
+<ol class="steps">
+  <li>Go to the <span class="ui">Add Employee</span> panel.</li>
+  <li>Enter the employee's <span class="ui">Full name</span> and <span class="ui">Email</span>.</li>
+  <li>Click <span class="ui">Generate Registration Token</span>.</li>
+  <li>The new token appears under <span class="ui">Recently Generated Tokens</span>. Click to <b>copy it now</b>.</li>
+  <li>Send the token to the employee, together with the desktop app installer.</li>
+</ol>
+<div class="warn"><b>The token is shown only once.</b> It disappears when you reload the page and can't be viewed again. The employee can use it only once. If it gets lost, add the employee again to get a new token.</div>
+
+<h2 id="admin-status">Admin · 3. Team status</h2>
+<p class="sub">The <span class="ui">Team Status</span> grid at the top updates by itself every 20 seconds.</p>
+<p>Each card shows the employee, their device, the app they are using now, and a colored status dot:</p>
+<table>
+  <tr><th>Status</th><th>Meaning</th></tr>
+  <tr><td><span class="dot" style="background:var(--green)"></span>Online</td><td>The app sent activity in the last 5 minutes.</td></tr>
+  <tr><td><span class="dot" style="background:var(--amber)"></span>Idle</td><td>Last activity was between 5 and 15 minutes ago.</td></tr>
+  <tr><td><span class="dot" style="background:var(--red)"></span>Offline</td><td>No activity for more than 15 minutes: the computer is off, asleep, disconnected, or the app was closed.</td></tr>
+</table>
+<div class="note info">If an employee who should be working stays <b>Offline</b> for a long time, the desktop app may have been closed or removed from startup. Contact the employee.</div>
+
+<h2 id="admin-check">Admin · 4. Send a check now</h2>
+<p>Checks pop up on their own at random times. You can also send one yourself:</p>
+<ol class="steps">
+  <li>Find the employee's card in <span class="ui">Team Status</span>.</li>
+  <li>Click <span class="ui">Send Check</span>.</li>
+  <li>The check appears on the employee's screen within about 15 seconds, if their app is running and online.</li>
+</ol>
+<ul>
+  <li>Checks you send yourself can appear at any time, including outside working hours.</li>
+  <li>If a check is already waiting for that employee, the dashboard says so instead of sending a second one.</li>
+  <li>If the employee is offline, the check waits and appears as soon as their app comes back online.</li>
+</ul>
+
+<h2 id="admin-pings">Admin · 5. Ping compliance</h2>
+<p>The <span class="ui">Surprise Ping Compliance</span> section shows, for each employee, how many checks they <b>answered</b>, <b>missed</b> or that <b>failed</b>, and their success rate.</p>
+<ul>
+  <li>The list is sorted <b>worst first</b>, so the people to follow up with are at the top.</li>
+  <li>Employees who haven't had any checks yet are listed at the bottom. This doesn't mean they scored 0%.</li>
+  <li>Click <span class="ui">Refresh</span> to load the latest numbers.</li>
+</ul>
+<table>
+  <tr><th>Result</th><th>Meaning</th></tr>
+  <tr><td>Success</td><td>The employee typed the correct code within 90 seconds.</td></tr>
+  <tr><td>Missed</td><td>The 90 seconds ran out without a correct answer.</td></tr>
+  <tr><td>Failed</td><td>A technical problem stopped the result from being recorded properly.</td></tr>
+</table>
+
+<h2 id="admin-screens">Admin · 6. Screenshots</h2>
+<ul>
+  <li>The <span class="ui">Screenshots</span> gallery shows the screenshots taken during checks, newest first.</li>
+  <li>Hover over a screenshot to zoom in. Click it to open the full-size view, then click <span class="ui">Close ✕</span> to go back.</li>
+  <li>Click <span class="ui">Load more</span> at the bottom to see older screenshots.</li>
+</ul>
+
+<h2 id="admin-activity">Admin · 7. Where time goes</h2>
+<p>This chart shows which apps employees used, as a share of all activity records.</p>
+<ol class="steps">
+  <li>Choose an employee from the first menu, or keep <span class="ui">All employees</span>.</li>
+  <li>Choose a time range: <span class="ui">Last 24 hours</span>, <span class="ui">Last 7 days</span> or <span class="ui">Last 30 days</span>.</li>
+  <li>Read the doughnut chart, or the list next to it for exact percentages.</li>
+</ol>
+<div class="note info">Activity is recorded every 5 minutes, so each record is about 5 minutes of use. The percentages are estimates, not exact timing.</div>
+<p>To switch between light and dark mode, use the <span class="ui">sun/moon</span> button in the header.</p>
+
+<!-- ===================== EMPLOYEE ===================== -->
+
+<h2 id="emp-install">Employee · 1. Install the app</h2>
+<p class="sub">Your administrator will send you an installer and a registration token.</p>
+<ol class="steps">
+  <li><b>Windows:</b> run <code>Employee Activity Tracker Setup.exe</code> and follow the steps. Choose <span class="ui">Yes</span> if Windows asks for permission.<br>
+      <b>Mac:</b> open the <code>.dmg</code> file and drag the app into <span class="ui">Applications</span>.</li>
+  <li>Open the app. The <span class="ui">Register This Device</span> window appears.</li>
+</ol>
+<div class="note"><b>Mac users:</b> the first time, macOS asks for <span class="ui">Screen Recording</span> permission. Allow it in <span class="ui">System Settings → Privacy &amp; Security → Screen Recording</span>. Without it the app can't see which app you're using or take check screenshots.</div>
+
+<h2 id="emp-register">Employee · 2. Register your device</h2>
+<ol class="steps">
+  <li>Paste the registration token from your administrator into the box.</li>
+  <li>Click <span class="ui">Register Device</span>.</li>
+  <li>The window closes and the app keeps running in the system tray. You only do this once.</li>
+</ol>
+<p>If you see an error, the token may have been typed wrongly or already used. Ask your administrator for a new one.</p>
+
+<h2 id="emp-daily">Employee · 3. Day-to-day use</h2>
+<ul>
+  <li>The app runs in the <b>system tray</b> (Windows: bottom-right, near the clock; Mac: menu bar at the top).</li>
+  <li>It <b>starts by itself</b> when you turn on the computer. There's nothing to open each morning.</li>
+  <li>Right-click (Windows) or click (Mac) the tray icon to see <span class="ui">Signed in as &lt;your name&gt;</span>.</li>
+  <li>Just work as usual. The app only needs your attention when a check pops up.</li>
+</ul>
+
+<h2 id="emp-check">Employee · 4. Answering a check</h2>
+<p>From time to time an <span class="ui">"Are you there?"</span> window appears on top of everything else.</p>
+<ol class="steps">
+  <li>Read the 4-digit code shown in large numbers.</li>
+  <li>Type the same code in the box under it.</li>
+  <li>Click the green <span class="ui">I am Active</span> button, or press <kbd>Enter</kbd>. <b>The button is in a different place each time</b>, so look for it.</li>
+  <li>When you see <span class="ui">Verified — thank you!</span>, the window closes by itself.</li>
+</ol>
+<ul>
+  <li>You have <b>90 seconds</b>. A countdown shows how much time is left.</li>
+  <li>A wrong code shows <span class="ui">Incorrect code, try again</span>. You can keep trying until time runs out.</li>
+  <li>Random checks come every 20 to 60 minutes, only between <b>10:00 and 17:00</b>, your computer's local time.</li>
+  <li>Your administrator can also send a check at any time.</li>
+  <li>A screenshot of your screen is taken at the end of every check, answered or not.</li>
+</ul>
+<div class="note">Tip: close or hide anything private before you answer, because a screenshot is taken at the end of the check.</div>
+
+<h2 id="emp-quit">Employee · 5. Quitting the app</h2>
+<ol class="steps">
+  <li>Open the tray menu and choose <span class="ui">Quit</span>.</li>
+  <li>Confirm. Your company may require an admin password here.</li>
+</ol>
+<p>You can't quit while a check is open. Answer the check first. While the app is closed you show as <b>Offline</b> on the dashboard.</p>
+
+<!-- ===================== REFERENCE ===================== -->
+
+<h2 id="timings">Timings at a glance</h2>
+<table>
+  <tr><th>What</th><th>How often / how long</th></tr>
+  <tr><td>Active app recorded</td><td>Every 5 minutes</td></tr>
+  <tr><td>Random check</td><td>Every 20–60 minutes, between 10:00 and 17:00 local time</td></tr>
+  <tr><td>Time to answer a check</td><td>90 seconds</td></tr>
+  <tr><td>Check sent by an admin reaches the employee</td><td>Within about 15 seconds (if online)</td></tr>
+  <tr><td>Dashboard status refresh</td><td>Every 20 seconds</td></tr>
+  <tr><td>Online / Idle / Offline</td><td>Under 5 min / 5–15 min / over 15 min since last activity</td></tr>
+</table>
+<p style="color:var(--muted);font-size:13px">These are the default settings. Your IT team may have changed them.</p>
+
+<h2 id="faq">FAQ &amp; troubleshooting</h2>
+
+<details><summary>The dashboard shows a red "Unable to reach the API" banner.</summary>
+<p>Click <span class="ui">Open Settings</span> and check that the Backend URL has no typing mistakes and starts with <code>https://</code>, and that the admin key is correct. If both are right, the server may be down: contact IT.</p></details>
+
+<details><summary>I lost a registration token before sending it.</summary>
+<p>A token can't be viewed again. Add the employee again from <span class="ui">Add Employee</span> to get a new token.</p></details>
+
+<details><summary>An employee registered but still shows as Offline.</summary>
+<p>Their first activity is sent within about 5 minutes. If they're still offline after that, check that the computer is online, the app is running in the tray, and (on Mac) Screen Recording permission is allowed.</p></details>
+
+<details><summary>Registration says the token is invalid.</summary>
+<p>Each token works only once. Check for extra spaces when pasting. If it still fails, the admin needs to create a new one.</p></details>
+
+<details><summary>I clicked "Send Check" but nothing appeared.</summary>
+<p>The employee's app must be running and online. The check waits on the server and appears as soon as the app comes back. Clicking again won't send a second one.</p></details>
+
+<details><summary>I typed the code but the button moved / I can't find it.</summary>
+<p>That's on purpose: the button is in a random place each time. Look around the window for the green <span class="ui">I am Active</span> button, or just press <kbd>Enter</kbd> after typing the code.</p></details>
+
+<details><summary>I missed a check because I was away.</summary>
+<p>It's recorded as <b>Missed</b>. Nothing more is needed from you, and the next check will come later as usual. Tell your administrator if you had a good reason to be away.</p></details>
+
+<details><summary>Mac: the app shows no app names or blank screenshots.</summary>
+<p>Allow <span class="ui">Screen Recording</span> for the app in <span class="ui">System Settings → Privacy &amp; Security</span>, then quit and reopen the app.</p></details>
+
+<footer>Activity Tracker · User Manual</footer>
+</main>
+</div>
+</body>
+</html>
